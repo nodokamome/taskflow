@@ -5,7 +5,9 @@ import type { Task, Status, Priority } from "@/types";
 
 interface TaskStore {
   tasks: Task[];
+  _hasHydrated: boolean;
   addTask: (title: string, description: string, priority: Priority, status: Status) => void;
+  updateTask: (id: string, updates: { title: string; description: string; priority: Priority; status: Status }) => void;
   updateTaskStatus: (id: string, status: Status) => void;
   deleteTask: (id: string) => void;
   reorderTasks: (tasks: Task[]) => void;
@@ -14,6 +16,7 @@ interface TaskStore {
 export const useTaskStore = create<TaskStore>()(
   persist(
     (set) => ({
+      _hasHydrated: false,
       tasks: [
         {
           id: uuidv4(),
@@ -54,6 +57,10 @@ export const useTaskStore = create<TaskStore>()(
             },
           ],
         })),
+      updateTask: (id, updates) =>
+        set((state) => ({
+          tasks: state.tasks.map((t) => (t.id === id ? { ...t, ...updates } : t)),
+        })),
       updateTaskStatus: (id, status) =>
         set((state) => ({
           tasks: state.tasks.map((t) => (t.id === id ? { ...t, status } : t)),
@@ -64,6 +71,11 @@ export const useTaskStore = create<TaskStore>()(
         })),
       reorderTasks: (tasks) => set({ tasks }),
     }),
-    { name: "taskflow-store" }
+    {
+      name: "taskflow-store",
+      onRehydrateStorage: () => (state) => {
+        if (state) state._hasHydrated = true;
+      },
+    }
   )
 );

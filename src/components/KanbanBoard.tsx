@@ -21,7 +21,7 @@ import { AddTaskModal } from "./AddTaskModal";
 const COLUMNS: Status[] = ["todo", "in-progress", "done"];
 
 export function KanbanBoard() {
-  const { tasks, updateTaskStatus, reorderTasks } = useTaskStore();
+  const { tasks, updateTaskStatus, reorderTasks, _hasHydrated } = useTaskStore();
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [showModal, setShowModal] = useState(false);
 
@@ -61,6 +61,38 @@ export function KanbanBoard() {
 
   const totalDone = tasks.filter((t) => t.status === "done").length;
   const progress = tasks.length > 0 ? Math.round((totalDone / tasks.length) * 100) : 0;
+
+  if (!_hasHydrated) {
+    return (
+      <div className="min-h-screen bg-linear-to-br from-slate-100 to-indigo-50">
+        <header className="border-b border-gray-200 bg-white/80 backdrop-blur-sm sticky top-0 z-10">
+          <div className="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between">
+            <div>
+              <div className="h-7 w-28 rounded bg-gray-200 animate-pulse" />
+              <div className="mt-1 h-3 w-20 rounded bg-gray-100 animate-pulse" />
+            </div>
+            <div className="h-9 w-28 rounded-xl bg-gray-200 animate-pulse" />
+          </div>
+          <div className="h-1 bg-gray-100" />
+        </header>
+        <main className="mx-auto max-w-6xl px-6 py-8">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="rounded-2xl border-2 border-gray-200 bg-gray-50 p-4 space-y-3">
+                <div className="h-5 w-24 rounded bg-gray-200 animate-pulse" />
+                {[0, 1].map((j) => (
+                  <div key={j} className="rounded-xl border border-gray-200 bg-white p-4 space-y-2">
+                    <div className="h-4 w-3/4 rounded bg-gray-200 animate-pulse" />
+                    <div className="h-3 w-1/2 rounded bg-gray-100 animate-pulse" />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-linear-to-br from-slate-100 to-indigo-50">
