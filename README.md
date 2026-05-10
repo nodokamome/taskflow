@@ -7,8 +7,6 @@
 
 ドラッグ&ドロップ対応のカンバン式タスク管理 Web アプリです。
 
-![screenshot](./docs/screenshot.png)
-
 ## Features
 
 - **カンバンボード** — Todo / In Progress / Done の 3 列
